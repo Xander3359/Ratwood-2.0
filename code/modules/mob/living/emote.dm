@@ -76,7 +76,12 @@
 
 /datum/emote/living/meditate/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(do_after(user, 1 MINUTES))
+	to_chat(user, span_green("You focus inwards..."))
+	for(var/cycle in 1 to 4)
+		if(!do_after(user, 10 SECONDS))
+			return
+		SEND_SIGNAL(user, COMSIG_MOB_MEDITATED)
+	if(do_after(user, 20 SECONDS))
 		user.add_stress(/datum/stressevent/meditation)
 		to_chat(user, span_green("My meditations were rewarding."))
 
@@ -496,17 +501,27 @@
 	if(!user || !target)
 		return
 	if(ishuman(user) && ishuman(target))
-		var/mob/living/carbon/human/H = user
+		var/mob/living/carbon/human/human_user = user
+
+		if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			var/obj/item/clothing/mask/cigarette/user_cig = human_user.get_item_by_slot(SLOT_MOUTH)
+			var/obj/item/clothing/mask/cigarette/target_cig = target.get_item_by_slot(SLOT_MOUTH)
+			if(istype(user_cig) && istype(target_cig))
+				if(user_cig.lit && !target_cig.lit)
+					target_cig.light(span_notice("[human_user] smoothly lights [target]'s [target_cig.name] with [human_user.p_their()] own during the kiss."))
+				else if(!user_cig.lit && target_cig.lit)
+					user_cig.light(span_notice("[human_user] smoothly lights [human_user.p_their()] [user_cig.name] from [target]'s own during the kiss."))
+
 		var/do_change
 		if(target.loc == user.loc)
 			do_change = TRUE
 		if(!do_change)
-			if(H.pulling == target)
+			if(human_user.pulling == target)
 				do_change = TRUE
 		if(do_change)
-			if(H.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
 				message_param = "kisses %t deeply."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_EARS)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_EARS)
 				message_param = "kisses %t on the ear."
 				if(!HAS_TRAIT(target, TRAIT_GUARD_RAISED) && !HAS_TRAIT(target, TRAIT_NOMOOD))
 					var/mob/living/carbon/human/E = target
@@ -514,20 +529,20 @@
 						if(!E.cmode)
 							to_chat(target, span_love("It tickles..."))
 							E.emote("eflick", intentional = TRUE)
-			else if(H.zone_selected == BODY_ZONE_PRECISE_R_EYE || H.zone_selected == BODY_ZONE_PRECISE_L_EYE)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_R_EYE || human_user.zone_selected == BODY_ZONE_PRECISE_L_EYE)
 				message_param = "kisses %t on the brow."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_SKULL)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_SKULL)
 				message_param = "kisses %t on the forehead."
-			else if(H.zone_selected == BODY_ZONE_HEAD)
+			else if(human_user.zone_selected == BODY_ZONE_HEAD)
 				message_param = "kisses %t on the cheek."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_GROIN)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_GROIN)
 				message_param = "kisses %t between the legs."
 				var/mob/living/carbon/human/L = target
 				if(isliving(L))
 					if(!L.cmode)
 						to_chat(target, span_love("It's somewhat stimulating..."))
 			else
-				message_param = "kisses %t on \the [parse_zone(H.zone_selected)]."
+				message_param = "kisses %t on \the [parse_zone(human_user.zone_selected)]."
 	playsound(target.loc, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(user.mind)
 		record_round_statistic(STATS_KISSES_MADE)
