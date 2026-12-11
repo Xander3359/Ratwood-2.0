@@ -1,14 +1,14 @@
 //................ Corset.................... //
 /obj/item/clothing/suit/roguetown/armor/corset
-	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	name = "corset"
 	desc = "A leather binding to constrict one's figure... and lungs."
 	icon_state = "corset"
+	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	armor_class = ARMOR_CLASS_LIGHT
+	sewrepair = TRUE
 	body_parts_covered = CHEST
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
-
 
 /obj/item/clothing/suit/roguetown/armor/longcoat
 	name = "longcoat"
